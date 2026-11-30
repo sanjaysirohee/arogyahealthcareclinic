@@ -187,7 +187,7 @@ try {
     $apiKey = getenv('FLOWPILOT_API_KEY');
     $whatsappDeliveryFailed = false;
     $url = 'https://crm.flowpilot.in.net/api/v1/messages';
-
+	$NewAPIKey = 'wsk_SCGPhnWyBZvwgZ0IxBO9z4PEJpPbHKs4Ayfi7Vad';
     if ($apiKey === false || trim($apiKey) === '') {
         error_log('Flowpilot WhatsApp delivery failed: FLOWPILOT_API_KEY is not configured.');
         $whatsappDeliveryFailed = true;
