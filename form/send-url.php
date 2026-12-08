@@ -16,7 +16,7 @@ if (isset($_SESSION['last_sent_msg']) && $_SESSION['last_sent_msg'] == $requestK
     die("Message already sent recently. Skipping duplicate request.");
 }
 
-$apiKey = "wsk_wEQ97upCrL453503tHxKgUVAmrdChk9askHbXUe0"; 
+$apiKey = "wsk_gwYsPspdthF4WmbECvnW0p8fdeC0YgGtnxQ93tpd"; 
 $url = 'https://crm.flowpilot.in.net/api/v1/messages';
 
 $data = [

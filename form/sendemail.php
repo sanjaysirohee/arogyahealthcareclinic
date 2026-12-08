@@ -1,7 +1,12 @@
 <?php
-ini_set('display_errors', 1);
 error_reporting(E_ALL);
-// session_start();
+ini_set('display_errors', '1');
+ini_set('log_errors', '1');
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+// echo("Submitted CAPTCHA: " .$_POST['vercode']);
+// echo("Session CAPTCHA: " . ($_SESSION['vercode'] ?? 'NOT SET'));
 if (isset($_POST['vercode'])) {
   if ((empty($_SESSION["vercode"])) || ($_SESSION["vercode"] != $_POST['vercode'])) {
     die("<script>alert('Invalid Verification Code'); history.back();</script>");
@@ -169,7 +174,9 @@ try {
     }
 
     $isContactPage = isset($_GET['iscontactpage']) && $_GET['iscontactpage'] === 'true';
-    $adminRecipientNumber = '917292001010';
+    
+    $adminRecipientNumber = "91".$userPhone;
+    echo $adminRecipientNumber;
     $userRecipientNumber = preg_replace('/\D+/', '', $country_code . $userPhone);
 
     if ($isContactPage) {
@@ -187,7 +194,7 @@ try {
     $apiKey = getenv('FLOWPILOT_API_KEY');
     $whatsappDeliveryFailed = false;
     $url = 'https://crm.flowpilot.in.net/api/v1/messages';
-	$NewAPIKey = 'wsk_SCGPhnWyBZvwgZ0IxBO9z4PEJpPbHKs4Ayfi7Vad';
+	$NewAPIKey = 'wsk_gwYsPspdthF4WmbECvnW0p8fdeC0YgGtnxQ93tpd';
     if ($apiKey === false || trim($apiKey) === '') {
         error_log('Flowpilot WhatsApp delivery failed: FLOWPILOT_API_KEY is not configured.');
         $whatsappDeliveryFailed = true;

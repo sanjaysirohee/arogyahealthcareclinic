@@ -26,7 +26,7 @@ $countrycode=$_GET['countryCode'];
 $otp = rand(1000,9999);
 $_SESSION['otp'] = $otp;
 $_SESSION['otp_time'] = time();
-$otp_message = "OTP for veloxn.com contact from is: ".$otp." please mention it there.";
+$otp_message = "OTP for https://arogyahealthcareclinic.com contact from is: ".$otp." please mention it there.";
 
 $whatsappMessage =  $otp_message;
 $_GET['number']=$countrycode.$phone;
