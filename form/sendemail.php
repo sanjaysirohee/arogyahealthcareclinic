@@ -2,9 +2,9 @@
 error_reporting(E_ALL);
 ini_set('display_errors', '1');
 ini_set('log_errors', '1');
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+// if (session_status() === PHP_SESSION_NONE) {
+//     session_start();
+// }
 // echo("Submitted CAPTCHA: " .$_POST['vercode']);
 // echo("Session CAPTCHA: " . ($_SESSION['vercode'] ?? 'NOT SET'));
 if (isset($_POST['vercode'])) {
@@ -24,7 +24,7 @@ require 'PHPMailer/src/PHPMailer.php';
 require 'PHPMailer/src/SMTP.php';
 
 // Read the form values
-if(!isset($_GET['iscontactpage'])){
+if (!isset($_GET['iscontactpage']) || $_GET['iscontactpage'] === 'false') {
     $userName = isset($_POST['full_name']) ? preg_replace("/[^\s\S\.\-\_\@a-zA-Z0-9]/", "", $_POST['full_name']) : "";
     $senderEmail = isset($_POST['email']) ? preg_replace("/[^\.\-\_\@a-zA-Z0-9]/", "", $_POST['email']) : "";
     $country_code = isset($_POST['countryCode']) ? preg_replace("/[^\s\S\.\-\_\@a-zA-Z0-9]/", "", $_POST['countryCode']) : "";
@@ -37,15 +37,21 @@ if(!isset($_GET['iscontactpage'])){
     $vpage_name = isset($_POST['vpage_name']) ? preg_replace("/[^\s\S\.\-\_\@a-zA-Z0-9]/", "", $_POST['vpage_name']) : "";
     $vpage_url = isset($_POST['vpage_url']) ? preg_replace("/[^\s\S\.\-\_\@a-zA-Z0-9]/", "", $_POST['vpage_url']) : "";
     $enteredotp=isset($_POST['otpHidden']);
-    if(!isset($_SESSION['otp'])|| $enteredotp!==($_SESSION['otp'])){
-        echo `<script>alert("OTP is not Valid. Try Again");history.back();</script>`;
-        exit;
+    $enteredotp = $_POST['otpHidden'] ?? '';
+    if (
+        !isset($_SESSION['otp']) ||
+        $enteredotp !== (string) $_SESSION['otp']
+    ) {
+        die("<script>alert('OTP is not valid. Try again'); history.back();</script>");
     }
     $userwhatsappText=
          "<p>Dear <b>{$userName}</b>,</p>
-           <p>Thank you for Booking Appointment with <b>Arogya Healthcare Clinic</b>. We have received your appointment date and time. If you have any query feel free to contact us on our Email or Helpline number</p>
+           <p>Thank you for Booking Appointment with <b>Arogya Healthcare Clinic</b>. We have received your appointment date and time which is on {$app_date} at {$app_time}. If you have any query regarding your Appointment, feel free to contact us on our Email or Helpline number</p>
+           <p><b>Your Doctor:</b><br>" . $doctors . "</p>
+           <p><b>Your Service:</b><br>" . $services . "</p>
            <p><b>Your Message:</b><br>" . nl2br(htmlspecialchars($message)) . "</p>
            <br><p>Best regards,<br><b>Arogya Healthcare Clinic Team</b></p>";
+           
    $AdminMessage=
        "<h3> New Appointment Booked at Arogya Healthcare Clinic </h3>
        <h3> {$userName} has a Query</h3>
@@ -61,7 +67,6 @@ if(!isset($_GET['iscontactpage'])){
      $isValidEmail = !empty($senderEmail) && filter_var($senderEmail, FILTER_VALIDATE_EMAIL);
      $mailadminsubject="New Appointment Booked";
      $mailusersubject="Your Appointment is Booked";
-    
     // Save data to database
     $stmt = $conn->prepare("INSERT INTO req_query_table (full_name, email, countrycode, phone_number, services, message, doctors, appointment_date, appointment_time, vpage_name, vpage_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
     $stmt->bind_param("sssssssssss", $userName, $senderEmail, $country_code, $userPhone, $services, $message, $doctors, $app_date, $app_time, $vpage_name, $vpage_url);
@@ -127,7 +132,6 @@ try {
 
       
 
-
       $mail->setFrom('emails@arogyahealthcareclinic.com', "Arogya Healthcare Clinic");
       if ($isValidEmail) $mail->addReplyTo($senderEmail, $userName);
       $mail->addAddress('emails@arogyahealthcareclinic.com', "Admin");
@@ -156,11 +160,7 @@ try {
                 'allow_self_signed' => true
             ]
         ];
-        $userwhatsappText=
-          "<p>Dear <b>{$userName}</b>,</p>
-            <p>Thank you for reaching out to <b>Arogya Healthcare Clinic</b>. We have received your message and will get back to you soon.</p>
-            <p><b>Your Message:</b><br>" . nl2br(htmlspecialchars($message)) . "</p>
-            <br><p>Best regards,<br><b>Arogya Healthcare Clinic Team</b></p>";
+       
             
         $userMail->setFrom('emails@arogyahealthcareclinic.com', "Arogya Healthcare Clinic");
         $userMail->addAddress($senderEmail, $userName);
@@ -172,11 +172,9 @@ try {
             echo "User Mailer Error: " . $userMail->ErrorInfo;
         }
     }
-
+ 
     $isContactPage = isset($_GET['iscontactpage']) && $_GET['iscontactpage'] === 'true';
-    
-    $adminRecipientNumber = "91".$userPhone;
-    echo $adminRecipientNumber;
+    $adminRecipientNumber = "917292001010";
     $userRecipientNumber = preg_replace('/\D+/', '', $country_code . $userPhone);
 
     if ($isContactPage) {
@@ -184,17 +182,17 @@ try {
         $userwhatsappText = "Hi " . $userName . ", thank you for contacting Arogya Healthcare Clinic! We have received your inquiry and will get back to you soon.";
     } else {
         $adminwhatsappText = "🚨 New Appointment Booked:\n👤 Name: " . $userName . "\n📧 Email: " . $senderEmail . "\n📱 Phone: " . $country_code . " " . $userPhone . "\n🩺 Service: " . $services . "\n👨‍⚕️ Doctor: " . $doctors . "\n📅 Date: " . $app_date . "\n🕒 Time: " . $app_time . "\n💬 Message: " . $message;
-        $userwhatsappText = "Hi " . $userName . ", we have received your appointment request for " . $app_date . " at " . $app_time . ". Arogya Healthcare Clinic will contact you to confirm.";
+        $userwhatsappText = "Hi " . $userName . ", we have received your appointment request for " . $app_date . " at " . $app_time . " with ". $doctors. ". Arogya Healthcare Clinic will contact you to confirm.";
     }
 
     $whatsappMessages = [
         ['recipient' => 'admin', 'to' => $adminRecipientNumber, 'text' => $adminwhatsappText],
         ['recipient' => 'user', 'to' => $userRecipientNumber, 'text' => $userwhatsappText]
     ];
-    $apiKey = getenv('FLOWPILOT_API_KEY');
+    // $apiKey = getenv('FLOWPILOT_API_KEY');
     $whatsappDeliveryFailed = false;
     $url = 'https://crm.flowpilot.in.net/api/v1/messages';
-	$NewAPIKey = 'wsk_gwYsPspdthF4WmbECvnW0p8fdeC0YgGtnxQ93tpd';
+	$apiKey = 'wsk_gwYsPspdthF4WmbECvnW0p8fdeC0YgGtnxQ93tpd';
     if ($apiKey === false || trim($apiKey) === '') {
         error_log('Flowpilot WhatsApp delivery failed: FLOWPILOT_API_KEY is not configured.');
         $whatsappDeliveryFailed = true;
@@ -214,6 +212,7 @@ try {
                 'type' => 'text',
                 'text' => $whatsappMessage['text']
             ]);
+            
 
             if ($payload === false) {
                 error_log('Flowpilot WhatsApp delivery failed: could not encode the ' . $whatsappMessage['recipient'] . ' message.');
