@@ -177,7 +177,7 @@
                 <div class="col-xl-6 col-lg-6 wow slideInUp" data-wow-delay="0.3s">
                     <div class="bg-light rounded h-100 p-5">
                         <form method="POST" action="form/sendemail.php?iscontactpage=true" id="contactform">
-                            <input type = "hidden" name="otpHidden" id="otpHidden"> 
+                            <input type="hidden" name="otpHidden" id="otpHidden"> 
                             <input type="hidden" name="vpage_name" value="Contact Form">
                             <input type="hidden" name="vpage_url" value="https://arogyahealthcareclinic.com/contact">
                             <div class="row g-3">
@@ -339,61 +339,48 @@
     <script src="js/main.js"></script>
     <script src="js/country-code.js"></script>
     <script>
-
     const form = document.getElementById("contactform");
 
-    form.addEventListener("submit", function(e){
-       debugger;
+    form.addEventListener("submit", function(e) {
         e.preventDefault();
-        const phoneno = document.getElementById('phoneno').value;
-        const captcha = document.getElementById('captcha').value;
-        const countryCode=document.getElementById('countryCode').value;
-        console.log(countryCode);
-        fetch(`./form/send_otp.php?phone=${phoneno}&vercode=${captcha}&countryCode=${countryCode}`)
+        const phoneno = encodeURIComponent(document.getElementById('phoneno').value.trim());
+        const captcha = encodeURIComponent(document.getElementById('captcha').value.trim());
+        const countryCode = encodeURIComponent(document.getElementById('countryCode').value.trim());
+
+        fetch(`./form/send_otp.php?phone=${phoneno}&vercode=${captcha}&countryCode=${countryCode}`, {
+            credentials: 'same-origin'
+        })
         .then(res => res.text())
         .then(data => {
-            
             data = data.trim();
-            debugger;
-            if(data == 'OTP_SENT'){
+            if (data === 'OTP_SENT') {
                 document.getElementById("otpModal").style.display = "flex";
+            } else if (data === "INVALID_CAPTCHA") {
+                alert("Captcha is incorrect");
+            } else if (data === "PHONE_MISSING") {
+                alert("Phone number missing");
+            } else {
+                alert("Unexpected response: " + data);
             }
-    else if(data === "INVALID_CAPTCHA"){
-       alert("Captcha is incorrect");
-    }
-    else if(data === "PHONE_MISSING"){
-        alert("Phone number missing");
-    }
-    else{
-        alert("Unexpected response: " + data);
-   }
-
-})
+        });
     });
 
-function closeModal() {
-  document.getElementById("otpModal").style.display = "none";
-}
-
-</script>
-<script>
-   function verifyotp(){
-
-    let enteredOtp = document.getElementById("otpInput").value;
-console.log(enteredOtp);
-    if(!enteredOtp){
-        alert("Enter OTP first");
-        return;
+    function closeModal() {
+        document.getElementById("otpModal").style.display = "none";
     }
 
-    document.getElementById("otpHidden").value = enteredOtp;
+    function verifyotp() {
+        let enteredOtp = document.getElementById("otpInput").value.trim();
 
-    
-    document.getElementById("contactform").submit();
-}
+        if (!enteredOtp) {
+            alert("Enter OTP first");
+            return;
+        }
 
-
-</script>
+        document.getElementById("otpHidden").value = enteredOtp;
+        document.getElementById("contactform").submit();
+    }
+    </script>
 </body>
 
 </html>
