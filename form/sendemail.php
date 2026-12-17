@@ -48,7 +48,9 @@ if (!$isContactPage) {
 
     $userEmailBody =
         "<p>Dear <b>{$userName}</b>,</p>
-         <p>Thank you for Booking Appointment with <b>Arogya Healthcare Clinic</b>. We have received your appointment date and time. If you have any query feel free to contact us on our Email or Helpline number</p>
+         <p>Thank you for Booking Appointment with <b>Arogya Healthcare Clinic</b>. We have received your appointment date and time on {$app_date} at {$app_time}. If you have any query feel free to contact us on our Email or Helpline number</p>
+         <p><b>Your Doctor:</b><br>" . $doctors . "</p>
+         <p><b>Your Service:</b><br>" . $services . "</p>
          <p><b>Your Message:</b><br>" . nl2br(htmlspecialchars($message)) . "</p>
          <br><p>Best regards,<br><b>Arogya Healthcare Clinic Team</b></p>";
 
@@ -187,7 +189,7 @@ try {
         $userwhatsappText  = "Hi " . $userName . ", thank you for contacting Arogya Healthcare Clinic! We have received your inquiry and will get back to you soon.";
     } else {
         $adminwhatsappText = "🚨 New Appointment Booked:\n👤 Name: " . $userName . "\n📧 Email: " . $senderEmail . "\n📱 Phone: " . $country_code . " " . $userPhone . "\n🩺 Service: " . $services . "\n👨‍⚕️ Doctor: " . $doctors . "\n📅 Date: " . $app_date . "\n🕒 Time: " . $app_time . "\n💬 Message: " . $message;
-        $userwhatsappText  = "Hi " . $userName . ", we have received your appointment request for " . $app_date . " at " . $app_time . ". Arogya Healthcare Clinic will contact you to confirm.";
+        $userwhatsappText  = "Hi " . $userName . ", we have received your appointment request for " . $app_date . " at " . $app_time . " with ". $doctors .". Arogya Healthcare Clinic will contact you to confirm.";
     }
 
     $whatsappMessages = [
